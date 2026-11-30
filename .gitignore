@@ -1,0 +1,15 @@
+# downloaded / generated
+data/
+xml/
+pdf/
+pdfs/
+site/
+site.tmp/
+site.old/
+xml.old/
+update.log
+__pycache__/
+# per-machine
+local.env
+*.bak*
+mkicon-*.py
