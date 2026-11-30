@@ -176,6 +176,7 @@ def load_instructions(isa_dir, H):
             "desc": H.block(d.find("authored")) if d is not None else "",
             "notes": notes, "classes": enc_class, "symbols": symbols, "decode": decode,
             "execute": "\n\n".join(x for x in execute if x.strip()), "type": root.get("type"),
+            "file": os.path.basename(path),
         }
     return out
 

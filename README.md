@@ -33,6 +33,12 @@ downloads ~400 MB (data, XML, PDFs).
 - **Manuals** (`manuals.html`): Arm's PDFs (Arm ARM, registers, ISA, GIC, SMMU, MPAM, RME, AMBA AXI/CHI/APB/AHB,
   PSCI, SMCCC, BSA/SBSA, ADIv6, CoreSight, ETMv4), grouped by topic. Pages deep-link to the exact PDF page.
 
+- **arm.jonpalmisc.com-style URLs**: `/latest_aarch64/<file>.html` (instructions and the `index`, `fpsimdindex`,
+  `sveindex`, `mortlachindex` pages) and `/latest_sysreg/<file>.html` (registers, `AArch64-regindex`…) redirect to the
+  matching page. Old links keep working if you swap the domain. These need Arm's XML (that's where the file names come
+  from). For the extensionless form (`/latest_sysreg/ext-mpamf_err_msi_mpam`), have your server try `{path}.html`
+  (Caddy: `try_files {path} {path}.html`).
+
 ## Sources
 
 | Source | What | Licence |

@@ -1080,13 +1080,13 @@ def main():
     body.append("<h2>Instructions</h2>")
     for c in ("Base", "SIMD/FP", "SVE", "SME"):
         items = sorted(cats.get(c, []), key=lambda x: (x[0].lower(), x[1]))
-        body.append(f"<details open><summary><h3 style='display:inline'>{c} ({len(items)})</h3></summary><div class='cols'>" +
+        body.append(f"<details open id='{safe(c.split('/')[0].lower())}'><summary><h3 style='display:inline'>{c} ({len(items)})</h3></summary><div class='cols'>" +
                     "".join(f'<a href="{op_url(op)}">{esc(mn)} <span class="op">{esc(op)}</span></a>' for mn, op in items) + "</div></details>")
     body.append("<h2>Registers</h2>")
     for st, label in (("AArch64", "AArch64"), ("AArch32", "AArch32"), ("ext", "External / memory-mapped")):
         items = sorted([(n, rel) for s, n, rel in reg_entries if s == st], key=lambda x: x[0])
         if items:
-            body.append(f"<details {'open' if st == 'AArch64' else ''}><summary><h3 style='display:inline'>{label} ({len(items)})</h3></summary><div class='cols'>" +
+            body.append(f"<details {'open' if st == 'AArch64' else ''} id='{safe(st or 'ext').lower()}'><summary><h3 style='display:inline'>{label} ({len(items)})</h3></summary><div class='cols'>" +
                         "".join(f'<a href="{rel}">{esc(n)}</a>' for n, rel in items) + "</div></details>")
     body.append(f"<h2 id='features'>Features ({len(features)})</h2><div class='cols'>" + "".join(
         f'<a href="{feat_url(n)}">{esc(n)}</a>' for n in sorted(features)) + "</div>")
@@ -1132,6 +1132,25 @@ Instruction, register, field and feature pages link straight to the right page (
     notice = os.path.join(D, "docs", "notice.html")
     if os.path.exists(notice):
         shutil.copy(notice, os.path.join(tmp, "notice.html"))
+    # ---- arm.jonpalmisc.com-style URLs (Arm's XML/HTML file names): /latest_aarch64/<file>.html, /latest_sysreg/<file>.html
+    jon = {"latest_aarch64/index.html": "index.html#base", "latest_aarch64/fpsimdindex.html": "index.html#simd",
+           "latest_aarch64/sveindex.html": "index.html#sve", "latest_aarch64/mortlachindex.html": "index.html#sme",
+           "latest_aarch64/encodingindex.html": "index.html", "latest_sysreg/AArch64-regindex.html": "index.html#aarch64",
+           "latest_sysreg/AArch32-regindex.html": "index.html#aarch32", "latest_sysreg/ext-regindex.html": "index.html#ext",
+           "latest_sysreg/index.html": "index.html#aarch64"}
+    for op, X in P["instructions"].items():
+        if X.get("file") and os.path.exists(os.path.join(tmp, op_url(op))):
+            jon[f"latest_aarch64/{X['file'][:-4]}.html"] = op_url(op)
+    for f, u in (file_url if P["registers"] else {}).items():
+        jon[f"latest_sysreg/{f[:-4]}.html"] = u
+    for path, target in jon.items():
+        full = os.path.join(tmp, path)
+        os.makedirs(os.path.dirname(full), exist_ok=True)
+        t = "../" + target
+        open(full, "w").write(f'<!doctype html><meta charset="utf-8"><title>Redirecting…</title><meta http-equiv="refresh" content="0; url={esc(t)}">'
+                              f'<script>location.replace({json.dumps(t)})</script><a href="{esc(t)}">{esc(target)}</a>')
+    print(f"jon-style redirect pages: {len(jon)}")
+
     with open(os.path.join(tmp, "build-info.json"), "w") as f:
         json.dump({"release": release, "version": v, "built": time.strftime("%Y-%m-%d %H:%M:%S"),
                    "counts": {"operations": len(by_op), "encodings": len(encs), "aliases": len(aliases), "alias_pages": len(alias_pages),
